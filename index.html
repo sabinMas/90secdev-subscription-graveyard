@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Graveyard</title>
+<style>
+  :root {
+    --bg: #0e0f13;
+    --panel: #181a21;
+    --panel-2: #20232c;
+    --border: #2b2f3a;
+    --text: #e7e9ee;
+    --muted: #8a90a0;
+    --accent: #6c8cff;
+    --accent-2: #4f6ef0;
+    --danger: #ff5c6c;
+    --good: #3ddc97;
+    --ghost: #6b7180;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+    padding: 16px;
+    max-width: 640px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  header { text-align: center; padding: 8px 0 20px; }
+  header h1 {
+    font-size: 1.6rem;
+    letter-spacing: 0.5px;
+  }
+  header .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  form .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .field { flex: 1 1 100%; margin-bottom: 10px; }
+  .field.half { flex: 1 1 calc(50% - 5px); }
+  label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  input {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 1rem;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  .toggle {
+    display: flex;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .toggle-opt {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 11px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toggle-opt.active { background: var(--accent-2); color: #fff; }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--accent-2);
+    color: #fff;
+    transition: filter 0.15s ease;
+  }
+  .btn:hover { filter: brightness(1.1); }
+
+  .summary {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat .val { font-size: 1.25rem; font-weight: 700; }
+  .stat .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .stat.saved .val { color: var(--good); }
+
+  h2.section {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin: 22px 0 10px;
+  }
+
+  .sub-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sub-item .info { flex: 1; min-width: 0; }
+  .sub-item .name { font-weight: 600; font-size: 1.05rem; }
+  .sub-item .meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+  .sub-item .amounts { text-align: right; white-space: nowrap; }
+  .sub-item .amounts .mo { font-weight: 700; }
+  .sub-item .amounts .yr { color: var(--muted); font-size: 0.78rem; }
+
+  .cancel-btn {
+    border: 1px solid var(--danger);
+    background: transparent;
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cancel-btn:hover { background: var(--danger); color: #fff; }
+
+  .grave-item {
+    background: var(--panel-2);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0.85;
+  }
+  .grave-item .headstone { font-size: 1.3rem; }
+  .grave-item .info { flex: 1; min-width: 0; }
+  .grave-item .name { font-weight: 600; text-decoration: line-through; color: var(--ghost); }
+  .grave-item .meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+  .grave-item .meta b { color: var(--good); }
+  .mini-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--muted); }
+
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 18px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+
+  .savings-banner {
+    background: linear-gradient(135deg, rgba(61,220,151,0.12), rgba(61,220,151,0.04));
+    border: 1px solid rgba(61,220,151,0.4);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .savings-banner .big { font-size: 1.6rem; font-weight: 800; color: var(--good); }
+  .savings-banner .small { font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>⚰️ Subscription Graveyard</h1>
+    <div class="sub">Track what you pay — and bury what you don't need.</div>
+  </header>
+
+  <div class="card">
+    <form id="addForm">
+      <div class="field">
+        <label for="name">Service name</label>
+        <input id="name" type="text" placeholder="e.g. Netflix" required>
+      </div>
+      <div class="field">
+        <label>Billing cycle</label>
+        <div class="toggle" id="cycleToggle">
+          <button type="button" class="toggle-opt active" data-cycle="monthly">Monthly</button>
+          <button type="button" class="toggle-opt" data-cycle="yearly">Yearly</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field half">
+          <label for="price" id="priceLabel">Price ($ / month)</label>
+          <input id="price" type="number" min="0" step="0.01" placeholder="9.99" required>
+        </div>
+        <div class="field half">
+          <label for="day">Billing day</label>
+          <input id="day" type="number" min="1" max="31" placeholder="1 - 31" required>
+        </div>
+      </div>
+      <button class="btn" type="submit">Add subscription</button>
+    </form>
+  </div>
+
+  <div class="summary">
+    <div class="stat">
+      <div class="val" id="totalMonthly">$0.00</div>
+      <div class="lbl">Per month</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="totalYearly">$0.00</div>
+      <div class="lbl">Per year</div>
+    </div>
+    <div class="stat saved">
+      <div class="val" id="savedYearly">$0.00</div>
+      <div class="lbl">Saved / yr</div>
+    </div>
+  </div>
+
+  <h2 class="section">Active subscriptions</h2>
+  <div id="activeList"></div>
+
+  <h2 class="section">The Graveyard 🪦</h2>
+  <div id="graveList"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "subscription-graveyard-v1";
+
+  /** @type {{active: Array, grave: Array}} */
+  let state = load();
+
+  let cycle = "monthly"; // selected billing cycle for the add form
+
+  const els = {
+    form: document.getElementById("addForm"),
+    name: document.getElementById("name"),
+    price: document.getElementById("price"),
+    day: document.getElementById("day"),
+    priceLabel: document.getElementById("priceLabel"),
+    cycleToggle: document.getElementById("cycleToggle"),
+    activeList: document.getElementById("activeList"),
+    graveList: document.getElementById("graveList"),
+    totalMonthly: document.getElementById("totalMonthly"),
+    totalYearly: document.getElementById("totalYearly"),
+    savedYearly: document.getElementById("savedYearly"),
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // Older entries had no cycle; treat the stored price as monthly.
+        const migrate = function (s) {
+          if (s.cycle !== "yearly" && s.cycle !== "monthly") s.cycle = "monthly";
+          return s;
+        };
+        return {
+          active: (Array.isArray(parsed.active) ? parsed.active : []).map(migrate),
+          grave: (Array.isArray(parsed.grave) ? parsed.grave : []).map(migrate),
+        };
+      }
+    } catch (e) { /* ignore corrupt data */ }
+    return { active: [], grave: [] };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function money(n) {
+    return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // Monthly-equivalent cost regardless of how the price was entered.
+  function monthlyAmount(s) {
+    return s.cycle === "yearly" ? s.price / 12 : s.price;
+  }
+
+  // Next date (from today) whose day-of-month matches the billing day,
+  // clamping to the last day for short months (e.g. day 31 in February).
+  function nextBillingDate(day) {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const make = function (y, m) {
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      return new Date(y, m, Math.min(day, daysInMonth));
+    };
+    let candidate = make(now.getFullYear(), now.getMonth());
+    if (candidate < now) {
+      candidate = make(now.getFullYear(), now.getMonth() + 1);
+    }
+    return candidate;
+  }
+
+  function formatBilling(day) {
+    const d = nextBillingDate(day);
+    const dateStr = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((d - today) / 86400000);
+    const rel = days === 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days";
+    return dateStr + " · " + rel;
+  }
+
+  function ordinal(d) {
+    const s = ["th", "st", "nd", "rd"];
+    const v = d % 100;
+    return d + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function esc(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function render() {
+    // Active list
+    els.activeList.innerHTML = "";
+    if (state.active.length === 0) {
+      els.activeList.innerHTML = '<div class="empty">No active subscriptions. Add one above.</div>';
+    } else {
+      state.active.forEach(function (s) {
+        const monthly = monthlyAmount(s);
+        const yearly = monthly * 12;
+        const row = document.createElement("div");
+        row.className = "sub-item";
+        row.innerHTML =
+          '<div class="info">' +
+            '<div class="name">' + esc(s.name) + '</div>' +
+            '<div class="meta">Next bill: ' + formatBilling(s.day) + '</div>' +
+          '</div>' +
+          '<div class="amounts">' +
+            '<div class="mo">' + money(monthly) + '/mo</div>' +
+            '<div class="yr">' + money(yearly) + '/yr</div>' +
+          '</div>' +
+          '<button class="cancel-btn" data-id="' + s.id + '">Cancel</button>';
+        row.querySelector(".cancel-btn").addEventListener("click", function () {
+          cancelSub(s.id);
+        });
+        els.activeList.appendChild(row);
+      });
+    }
+
+    // Graveyard list
+    els.graveList.innerHTML = "";
+    const totalSaved = state.grave.reduce(function (sum, s) { return sum + monthlyAmount(s) * 12; }, 0);
+
+    if (totalSaved > 0) {
+      const banner = document.createElement("div");
+      banner.className = "savings-banner";
+      banner.innerHTML =
+        '<div class="big">' + money(totalSaved) + '</div>' +
+        '<div class="small">saved per year by cancelling ' + state.grave.length +
+          ' subscription' + (state.grave.length === 1 ? '' : 's') + '</div>';
+      els.graveList.appendChild(banner);
+    }
+
+    if (state.grave.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Nothing buried yet. Cancel a subscription to start saving.";
+      els.graveList.appendChild(empty);
+    } else {
+      state.grave.forEach(function (s) {
+        const row = document.createElement("div");
+        row.className = "grave-item";
+        row.innerHTML =
+          '<div class="headstone">🪦</div>' +
+          '<div class="info">' +
+            '<div class="name">' + esc(s.name) + '</div>' +
+            '<div class="meta">Saving <b>' + money(monthlyAmount(s) * 12) + '/yr</b> · was ' + money(monthlyAmount(s)) + '/mo</div>' +
+          '</div>' +
+          '<button class="mini-btn" data-id="' + s.id + '">Revive</button>';
+        row.querySelector(".mini-btn").addEventListener("click", function () {
+          reviveSub(s.id);
+        });
+        els.graveList.appendChild(row);
+      });
+    }
+
+    // Totals
+    const monthly = state.active.reduce(function (sum, s) { return sum + monthlyAmount(s); }, 0);
+    els.totalMonthly.textContent = money(monthly);
+    els.totalYearly.textContent = money(monthly * 12);
+    els.savedYearly.textContent = money(totalSaved);
+  }
+
+  function addSub(name, price, day, cyc) {
+    state.active.push({ id: uid(), name: name, price: price, day: day, cycle: cyc });
+    save();
+    render();
+  }
+
+  function cancelSub(id) {
+    const idx = state.active.findIndex(function (s) { return s.id === id; });
+    if (idx === -1) return;
+    const sub = state.active.splice(idx, 1)[0];
+    state.grave.unshift(sub);
+    save();
+    render();
+  }
+
+  function reviveSub(id) {
+    const idx = state.grave.findIndex(function (s) { return s.id === id; });
+    if (idx === -1) return;
+    const sub = state.grave.splice(idx, 1)[0];
+    state.active.push(sub);
+    save();
+    render();
+  }
+
+  els.cycleToggle.addEventListener("click", function (e) {
+    const btn = e.target.closest(".toggle-opt");
+    if (!btn) return;
+    cycle = btn.getAttribute("data-cycle");
+    Array.prototype.forEach.call(els.cycleToggle.children, function (c) {
+      c.classList.toggle("active", c === btn);
+    });
+    els.priceLabel.textContent = "Price ($ / " + (cycle === "yearly" ? "year" : "month") + ")";
+    els.price.placeholder = cycle === "yearly" ? "99.00" : "9.99";
+  });
+
+  els.form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const name = els.name.value.trim();
+    const price = parseFloat(els.price.value);
+    let day = parseInt(els.day.value, 10);
+
+    if (!name || isNaN(price) || price < 0 || isNaN(day)) return;
+    day = Math.min(31, Math.max(1, day));
+
+    addSub(name, price, day, cycle);
+    els.form.reset();
+    // Return the cycle toggle to its default after reset.
+    cycle = "monthly";
+    Array.prototype.forEach.call(els.cycleToggle.children, function (c) {
+      c.classList.toggle("active", c.getAttribute("data-cycle") === "monthly");
+    });
+    els.priceLabel.textContent = "Price ($ / month)";
+    els.price.placeholder = "9.99";
+    els.name.focus();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
